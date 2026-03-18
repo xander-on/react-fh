@@ -1,0 +1,40 @@
+import { heroApi } from "../api/hero.api";
+import type { Hero } from "../types/hero.interface";
+
+interface Options{
+  name?: string;
+  team?: string;
+  category?: string;
+  status?: string;
+  universe?: string
+  strength?: number;
+}
+
+const VITE_API_URL = import.meta.env.VITE_API_URL;
+
+export const searchHeroesAction = async(options: Options)=> {
+
+
+  const { name, team, category, status, universe, strength } = options;
+
+  if(!name && !team && !category && !status && !universe && !strength) 
+    return [];
+
+  const {data} = await heroApi.get<Hero[]>(`/search`,{
+    params: {
+      name,
+      team,
+      category,
+      status,
+      universe,
+      strength
+    }
+  });
+
+
+  return data.map( hero => ({
+    ...hero,
+    image: `${VITE_API_URL}/images/${hero.image}`
+  }));
+
+}
